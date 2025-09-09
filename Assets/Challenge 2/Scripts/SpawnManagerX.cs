@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-
 public class SpawnManagerX : MonoBehaviour
 {
     public GameObject[] ballPrefabs;
@@ -12,34 +11,32 @@ public class SpawnManagerX : MonoBehaviour
     private float spawnPosY = 30;
 
     private float startDelay = 1.0f;
-    private float minSpawnTime = 3.0f; // minimum interval
-    private float maxSpawnTime = 5.0f; // maximum interval
+    private float spawnInterval;
 
-    private void Start()
+    void Start()
     {
-        StartCoroutine(SpawnRandomBallRoutine());
+        // pick first random interval between 3 and 5 seconds
+        spawnInterval = Random.Range(3f, 5f);
+
+        // start spawning after the initial delay
+        Invoke("SpawnRandomBall", startDelay);
     }
 
-    private IEnumerator SpawnRandomBallRoutine()
+    void SpawnRandomBall()
     {
-        yield return new WaitForSeconds(startDelay);
-
-        while (true)
-        {
-            SpawnRandomBall();
-
-            // random interval between 3 and 5 seconds
-            float interval = Random.Range(minSpawnTime, maxSpawnTime);
-            yield return new WaitForSeconds(interval);
-        }
-    }
-
-    private void SpawnRandomBall()
-    {
+        // choose a random ball
         int ballIndex = Random.Range(0, ballPrefabs.Length);
 
+        // choose a random spawn position
         Vector3 spawnPos = new Vector3(Random.Range(spawnLimitXLeft, spawnLimitXRight), spawnPosY, 0);
 
+        // spawn the ball
         Instantiate(ballPrefabs[ballIndex], spawnPos, ballPrefabs[ballIndex].transform.rotation);
+
+        // pick a new random interval for the next spawn
+        spawnInterval = Random.Range(3f, 5f);
+
+        // schedule the next spawn
+        Invoke("SpawnRandomBall", spawnInterval);
     }
 }
